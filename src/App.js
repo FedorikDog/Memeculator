@@ -4,7 +4,6 @@ import Display from './components/Display';
 import MemePlayer from './components/MemePlayer';
 import './App.css';
 
-console.log("Hello from button-animation!");
 
 function App() {
   const [input, setInput] = useState('');
@@ -17,23 +16,63 @@ function App() {
     setInput('');
   };
 
-  const handleEqual = () => {
-    try {
-      setInput(eval(input).toString());
-    } catch {
-      setInput('Ошибка');
+ const handleEqual = (currentInput = input) => {
+  const tokens = [];
+  let currentNumber = "";
+  for (let index = 0; index < currentInput.length; index++) {
+    const symbol = currentInput[index];
+    if (symbol === " ") continue;
+    if (
+      symbol === "-" &&
+      (index === 0 || "+-*/".includes(currentInput[index - 1]))
+    ) {
+      currentNumber = "-";
+      continue;
     }
-  };
+    if (/\d/.test(symbol)) {
+      currentNumber += symbol;
+      continue;
+    }
+    if ("+-*/".includes(symbol)) {
+      if (currentNumber !== "") {
+        tokens.push(Number(currentNumber));
+        currentNumber = "";
+      }
+      tokens.push(symbol);
+      continue;
+    }
+  }
+  if (currentNumber !== "") {
+    tokens.push(Number(currentNumber));
+  }
 
+  for (let i = 0; i < tokens.length; i++) {
+    let result = 0;
+    if ("*/".includes(tokens[i])) {
+      result = tokens[i] === '*' ? tokens[i-1] * tokens[i+1] : tokens[i-1] / tokens[i+1];
+      tokens.splice(i - 1, 3, result);
+      i = i - 1;
+    }
+  }
+  for (let i = 0; i < tokens.length; i++) {
+    let result = 0;
+    if ("-+".includes(tokens[i])) {
+      result = tokens[i] === '+' ? tokens[i-1] + tokens[i+1] : tokens[i-1] - tokens[i+1];
+      tokens.splice(i - 1, 3, result);
+      i = i - 1;
+    }
+  }
+    setInput(String(tokens[0]))
+};
 
-  useEffect(() => {
+    useEffect(() => {
     const handleKeyDown = (event) => {
       const key = event.key;
 
-      if (/[\d+\-*/.]/.test(key)) {
+      if ("0123456789.+-*/".includes(key)) {
         handleClick(key);
       } else if (key === 'Enter' || key === '=') {
-        handleEqual();
+        handleEqual(input);
       } else if (key === 'Escape' || key === 'Delete' || key === 'Backspace') {
         handleClear();
       }
@@ -52,17 +91,16 @@ const buttons = [
   '7', '8', '9', '*',
   '.', '0', '/'
 ];
-console.log(typeof null)
 
   return (
     <div className="App">
-      <h1>Calculator</h1>
+           <h1>Calculator</h1>
       <div className="display">{input || '0'}</div>
       <div className="buttons">
         {buttons.map((btnLabel) => (
           <CalculatorButton key={btnLabel} label={btnLabel} onClick={handleClick} />
         ))}
-        <CalculatorButton label="=" onClick={handleEqual} />
+        <CalculatorButton label="=" onClick={() => handleEqual(input)} />
         <CalculatorButton label="C" onClick={handleClear} />
       </div>
        <div className="meme-button-wrapper">
