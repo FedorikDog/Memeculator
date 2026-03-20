@@ -9,12 +9,26 @@ function App() {
   const [input, setInput] = useState('');
 
   const handleClick = (value) => {
-    setInput((prev) => prev + value);
+    setInput((prev) => {
+      if (value === '.') {
+        if(prev === '' || prev === '-') {
+          return '0.';
+        }
+        const lastNumber = prev.split(/[-+*/]/).pop();
+        if(lastNumber.includes('.')) {
+          return prev;
+        }
+      }
+      return prev + value
+    });
   };
 
   const handleClear = () => {
     setInput('');
   };
+  const handleClearLast = () => {
+    setInput(prev => prev.slice(0, -1))
+  }
 
  const handleEqual = (currentInput = input) => {
   const tokens = [];
@@ -22,11 +36,16 @@ function App() {
   for (let index = 0; index < currentInput.length; index++) {
     const symbol = currentInput[index];
     if (symbol === " ") continue;
+
     if (
       symbol === "-" &&
       (index === 0 || "+-*/".includes(currentInput[index - 1]))
     ) {
       currentNumber = "-";
+      continue;
+    }
+    if ( symbol === "." ) {
+      currentNumber === "" ? currentNumber = "0." : currentNumber += symbol;
       continue;
     }
     if (/\d/.test(symbol)) {
@@ -73,8 +92,10 @@ function App() {
         handleClick(key);
       } else if (key === 'Enter' || key === '=') {
         handleEqual(input);
-      } else if (key === 'Escape' || key === 'Delete' || key === 'Backspace') {
+      } else if (key === 'Escape' || key === 'Delete') {
         handleClear();
+      } else if (key === 'Backspace') {
+        handleClearLast();
       }
     };
 
