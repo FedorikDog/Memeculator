@@ -7,12 +7,15 @@ import './App.css';
 
 function App() {
   const [input, setInput] = useState('');
+  const [mode, setMode] = useState('calc')
 
   const handleClick = (value) => {
     setInput((prev) => {
       if (value === '.') {
-        if(prev === '' || prev === '-') {
+        if(prev === '') {
           return '0.';
+        } else if (prev === '-') {
+          return '-0.'
         }
         const lastNumber = prev.split(/[-+*/]/).pop();
         if(lastNumber.includes('.')) {
@@ -84,27 +87,34 @@ function App() {
     setInput(String(tokens[0]))
 };
 
-    useEffect(() => {
-    const handleKeyDown = (event) => {
-      const key = event.key;
-
+useEffect(() => {
+  const handleKeyDown = (event) => {
+    const key = event.key;
+    
+    if (key === 'Enter' || key === '=') {
+      handleEqual(input);
+      return;
+    }
+    if (key === 'Escape' || key === 'Delete') {
+      handleClear();
+      return;
+    }
+    if (key === 'Backspace') {
+      handleClearLast();
+      return;
+    }
+    if (mode === 'calc') {
       if ("0123456789.+-*/".includes(key)) {
         handleClick(key);
-      } else if (key === 'Enter' || key === '=') {
-        handleEqual(input);
-      } else if (key === 'Escape' || key === 'Delete') {
-        handleClear();
-      } else if (key === 'Backspace') {
-        handleClearLast();
       }
-    };
+    } else {
+      handleClick(key);
+    }
+  };
 
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [input]);
+  window.addEventListener('keydown', handleKeyDown);
+  return () => window.removeEventListener('keydown', handleKeyDown);
+}, [input, mode]);
 
 const buttons = [
   '1', '2', '3', '+',
@@ -115,7 +125,7 @@ const buttons = [
 
   return (
     <div className="App">
-           <h1>Calculator</h1>
+           <h1>{mode === 'calc' ? 'Calculator' : 'Memeculator'}</h1>
       <div className="display">{input || '0'}</div>
       <div className="buttons">
         {buttons.map((btnLabel) => (
@@ -125,7 +135,10 @@ const buttons = [
         <CalculatorButton label="C" onClick={handleClear} />
       </div>
        <div className="meme-button-wrapper">
-      <button className="meme-button"></button>
+      <button 
+        style={{display : mode === 'calc' ? 'inline' : 'none'}} 
+        className="meme-button" 
+        onClick={() => setMode('meme')}></button>
       <span className="tooltip">Не нажимать</span>
     </div>
     </div>
