@@ -1,13 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import CalculatorButton from './components/CalculatorButton';
-import Display from './components/Display';
-import MemePlayer from './components/MemePlayer';
 import './App.css';
 
-
+const memeTriggers = {
+  actual: {
+    '1+1' : {
+      type: 'actual',
+      value: 'Смеющийся испанец'
+    },
+  },
+  result: {
+    '69': {
+      type: 'result',
+      value: 'Nice'
+    },
+  }
+}
 function App() {
   const [input, setInput] = useState('');
   const [mode, setMode] = useState('calc')
+  const [unlockedMemes, setUnlockedMemes] = useState([])
 
   const handleClick = (value) => {
     setInput((prev) => {
@@ -25,7 +37,21 @@ function App() {
       return prev + value
     });
   };
-
+  const checkTheMemes = (value, type) => {
+    if (mode !== 'meme') return;
+    const triggers = memeTriggers[type]
+    if (triggers[value]) {
+      return triggers[value]
+    }
+    return null;
+  }
+  const setActualMeme = (meme) => {
+    if (!meme) return;
+    const exists = unlockedMemes.some(item => item.value === meme.value)
+    if (exists) return;
+    setUnlockedMemes(prev => [...prev, meme]);
+    alert(meme.value);
+  }
   const handleClear = () => {
     setInput('');
   };
@@ -34,6 +60,7 @@ function App() {
   }
 
  const handleEqual = (currentInput = input) => {
+  const inputMeme = checkTheMemes(input, 'actual')
   const tokens = [];
   let currentNumber = "";
   for (let index = 0; index < currentInput.length; index++) {
@@ -84,7 +111,10 @@ function App() {
       i = i - 1;
     }
   }
-    setInput(String(tokens[0]))
+    let result = String(tokens[0]) 
+    setInput(result);
+    const resultMeme = checkTheMemes(result, 'result');
+    setActualMeme(inputMeme || resultMeme || null);
 };
 
 useEffect(() => {
